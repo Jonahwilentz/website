@@ -1,0 +1,38 @@
+*****************************************************************
+** Purpose: ICIS-AIR_FCES_PCES dataset cleaning
+** Author: Jonah Wilentz
+** Company: Environmental Inequality Lab
+** Date: 6/23/2025
+*****************************************************************
+
+*-----* Global Set Up (Optional) *-----*
+global class_path "/Users/jonahwilentz/Library/CloudStorage/Dropbox-TheLab"
+global raw_data_path "$class_path/Clean Air Act/Data/Uncleaned"
+global icis_air_data_path "$raw_data_path/ICIS-AIR_downloads"
+
+*-----* Load the Dataset (CHANGE TO OWN DATAPATH) *-----*
+import delimited "$icis_air_data_path/ICIS-AIR_FCES_PCES.csv", stringcols(_all) clear
+
+*-----* Convert string date (MM/DD/YYYY) to Stata date format *-----*
+gen double actual_end_date_numeric = date(actual_end_date, "MDY")
+
+*-----* Format the date to display as MM/DD/YYYY (using different format code) *-----*
+format actual_end_date_numeric %tdNN/DD/CCYY
+
+*-----* Replace the original variable with the numeric date *-----*
+drop actual_end_date
+rename actual_end_date_numeric actual_end_date
+
+*-----* Script to organize dates chronologically within each pgm_sys_id *-----*
+gsort pgm_sys_id actual_end_date
+by pgm_sys_id: gen seq_by_date = _n
+drop seq_by_date
+
+
+*-----* Organizing relevant variables for easier readability *-----*
+sort pgm_sys_id
+order pgm_sys_id actual_end_date
+
+*-----* Saving Cleaned Set (CHANGE TO OWN DATAPATH) *-----*
+save  "cleaned_fces_pces.dta"
+
